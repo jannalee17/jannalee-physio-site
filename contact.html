@@ -109,6 +109,11 @@
             <!-- Static form: no backend yet. js/main.js intercepts submit and shows the
                  message above. Wire up to email/Jane App/form service before launch. -->
             <form id="contactForm" novalidate action="#" method="post">
+              <!-- Spam lock: hidden from people, bots fill it in. Leave empty. -->
+              <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">
+                <label for="website">Leave this empty</label>
+                <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+              </div>
               <div class="field">
                 <label for="name">Name <span class="req">*</span></label>
                 <input type="text" id="name" name="name" autocomplete="name" required />
@@ -200,7 +205,7 @@
     </div>
   </footer>
 
-  <script src="js/main.js"></script>
+  <script src="js/main.js?v=4"></script>
   <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
 </body>
 </html>

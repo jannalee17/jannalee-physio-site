@@ -32,6 +32,7 @@
      read a cross-origin webhook response reliably. */
   var CONTACT_WEBHOOK = "https://services.leadconnectorhq.com/hooks/7bdXPvqO8stQa9HKN74K/webhook-trigger/31a7d664-edc9-42b3-86c9-c3e7657183ab";
   var form = document.getElementById("contactForm");
+  var formLoadedAt = Date.now();
   if (form) {
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -43,6 +44,17 @@
         var el = document.getElementById(id);
         return el ? el.value.trim() : "";
       }
+      // Spam lock (Dec 2026): bots filled the form ~20x a day with names like
+      // "uNnDjImPiasysVnHhiRyIuCN". Any of these = bot: the hidden box is
+      // filled, the form was sent under 4 seconds after the page loaded, or
+      // the name is one long run of letters with 3+ capitals in the middle.
+      // A bot gets the normal thank-you message, but nothing is sent to TMT.
+      var nm = fieldVal("name");
+      var looksLikeBot =
+        fieldVal("website") !== "" ||
+        Date.now() - formLoadedAt < 4000 ||
+        (/^[A-Za-z]{12,}$/.test(nm) && (nm.slice(1).match(/[A-Z]/g) || []).length >= 3 &&
+         (nm.match(/[a-z]/g) || []).length >= 3);
       var payload = {
         name: fieldVal("name"),
         phone: fieldVal("phone"),
@@ -52,7 +64,7 @@
         message: fieldVal("message"),
         source: "Website - Send us a message"
       };
-      fetch(CONTACT_WEBHOOK, {
+      if (!looksLikeBot) fetch(CONTACT_WEBHOOK, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
