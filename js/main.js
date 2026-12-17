@@ -49,8 +49,16 @@
       // filled, the form was sent under 4 seconds after the page loaded, or
       // the name is one long run of letters with 3+ capitals in the middle.
       // A bot gets the normal thank-you message, but nothing is sent to TMT.
+      // Pitch lock (Dec 16 2026): after the bots stopped, sellers started
+      // typing pitches by hand (an SEO "expert" with a WhatsApp link, a
+      // Spanish press-release offer). A message with a web link, WhatsApp,
+      // SEO/marketing-agency words or that Spanish pitch is treated the same.
       var nm = fieldVal("name");
+      var msg = fieldVal("message").toLowerCase();
+      var looksLikePitch =
+        /https?:\/\/|www\.|\.com\/|wa\.me|whats\s?app|\bseo\b|backlink|digital market|guest post|dear sir|marketing agency|web design|google ranking|first page of google|nos gustar|peri[oó]dico|noticia/.test(msg);
       var looksLikeBot =
+        looksLikePitch ||
         fieldVal("website") !== "" ||
         Date.now() - formLoadedAt < 4000 ||
         (/^[A-Za-z]{12,}$/.test(nm) && (nm.slice(1).match(/[A-Z]/g) || []).length >= 3 &&
